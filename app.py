@@ -4,13 +4,14 @@ PRIORITY_ORDER = {"critical": 1, "high": 2, "medium": 3, "low": 4}
 
 
 class Issue:
-    def __init__(self, issue_id: str, title: str, priority: str, status: str = "open"):
-        self.issue_id = issue_id.strip()
-        self.title = title.strip()
-        self.priority = priority.strip().lower()
-        self.status = status.strip().lower()
+    def __init__(self, issue_id, title, priority, status="open"):
+        # تنظيف النصوص من المسافات والاحرف الكبيرة
+        self.issue_id = str(issue_id).strip()
+        self.title = str(title).strip()
+        self.priority = str(priority).strip().lower()
+        self.status = str(status).strip().lower()
 
-    def info(self) -> dict:
+    def info(self):
         return {
             "id": self.issue_id,
             "title": self.title,
@@ -19,72 +20,90 @@ class Issue:
         }
 
 
-def validate_records(records: list) -> tuple[list[Issue], list[str]]:
+def validate_records(records):
+    # لو القائمة فاضية بنرجع فاضي مع رسالة
     if not records:
         return [], ["Empty list: no records found."]
 
-    valid_issues = []
+    valid_list = []
     errors = []
-    seen_ids = set()
+    seen_ids = []
 
-    for i, rec in enumerate(records, start=1):
-        try:
-            issue_id = str(rec.get("id", "")).strip()
-            title = str(rec.get("title", "")).strip()
-            priority = str(rec.get("priority", "")).strip().lower()
-            status = str(rec.get("status", "open")).strip().lower()
+    row_number = 0
+    for rec in records:
+        row_number = row_number + 1
 
-            if not issue_id:
-                raise ValueError("Missing ID.")
-            if issue_id in seen_ids:
-                raise ValueError(f"Duplicate ID: {issue_id}")
-            if not title:
-                raise ValueError(f"Missing title for {issue_id}")
-            if priority not in ALLOWED_PRIORITIES:
-                raise ValueError(f"Invalid priority '{priority}' for {issue_id}")
-            if status not in ALLOWED_STATUSES:
-                raise ValueError(f"Invalid status '{status}' for {issue_id}")
+        issue_id = str(rec.get("id", "")).strip()
+        title = str(rec.get("title", "")).strip()
+        priority = str(rec.get("priority", "")).strip().lower()
+        status = str(rec.get("status", "open")).strip().lower()
 
-            seen_ids.add(issue_id)
-            valid_issues.append(Issue(issue_id, title, priority, status))
-        except Exception as e:
-            errors.append(f"Row {i}: {e}")
+        # فحص البيانات خطوة خطوة
+        if issue_id == "":
+            errors.append("Row " + str(row_number) + ": Missing ID.")
+            continue
 
-    return valid_issues, errors
+        if issue_id in seen_ids:
+            errors.append("Row " + str(row_number) + ": Duplicate ID: " + issue_id)
+            continue
+
+        if title == "":
+            errors.append("Row " + str(row_number) + ": Missing title for " + issue_id)
+            continue
+
+        if priority not in ALLOWED_PRIORITIES:
+            errors.append("Row " + str(row_number) + ": Invalid priority '" + priority + "' for " + issue_id)
+            continue
+
+        if status not in ALLOWED_STATUSES:
+            errors.append("Row " + str(row_number) + ": Invalid status '" + status + "' for " + issue_id)
+            continue
+
+        seen_ids.append(issue_id)
+        new_issue = Issue(issue_id, title, priority, status)
+        valid_list.append(new_issue)
+
+    return valid_list, errors
 
 
-def search_issues(issues: list[Issue], keyword: str) -> list[Issue]:
-    term = keyword.strip().lower()
-    if not term:
-        return list(issues)
-    return [
-        item for item in issues
-        if term in item.issue_id.lower() or term in item.title.lower()
-    ]
+def search_issues(issues, keyword):
+    word = keyword.strip().lower()
+    if word == "":
+        return issues
+
+    results = []
+    for item in issues:
+        # ندور بالـ id أو بالعنوان
+        if word in item.issue_id.lower() or word in item.title.lower():
+            results.append(item)
+    return results
 
 
-def sort_issues(issues: list[Issue], by: str = "priority") -> list[Issue]:
+def sort_issues(issues, by="priority"):
     if by == "id":
-        return sorted(issues, key=lambda item: item.issue_id.lower())
-    return sorted(issues, key=lambda item: PRIORITY_ORDER.get(item.priority, 99))
+        return sorted(issues, key=lambda x: x.issue_id.lower())
+    return sorted(issues, key=lambda x: PRIORITY_ORDER.get(x.priority, 99))
 
 
-def build_summary(issues: list[Issue]) -> dict:
-    by_status = {st: 0 for st in ALLOWED_STATUSES}
-    by_priority = {pr: 0 for pr in ALLOWED_PRIORITIES}
+def build_summary(issues):
+    by_status = {"open": 0, "in_progress": 0, "closed": 0}
+    by_priority = {"low": 0, "medium": 0, "high": 0, "critical": 0}
 
     for item in issues:
-        by_status[item.status] += 1
-        by_priority[item.priority] += 1
+        if item.status in by_status:
+            by_status[item.status] = by_status[item.status] + 1
+        if item.priority in by_priority:
+            by_priority[item.priority] = by_priority[item.priority] + 1
 
-    return {
+    summary = {
         "total_valid": len(issues),
         "by_status": by_status,
         "by_priority": by_priority,
     }
+    return summary
 
 
-def print_output(summary: dict, errors: list[str], search_res: list[Issue], sorted_res: list[Issue]) -> None:
+def print_output(summary, errors, search_res, sorted_res):
     print("=== Summary ===")
     print("Total valid:", summary["total_valid"])
     print("By status:", summary["by_status"])
@@ -118,6 +137,7 @@ if __name__ == "__main__":
     found = search_issues(valid, "login")
     ordered = sort_issues(valid, by="priority")
     print_output(summary, errs, found, ordered)
+
     empty_valid, empty_errs = validate_records([])
-print("\n=== Empty List Test ===")
-print("Valid count:", len(empty_valid), "| Errors:", empty_errs)
+    print("\n=== Empty List Test ===")
+    print("Valid count:", len(empty_valid), "| Errors:", empty_errs)
