@@ -5,7 +5,6 @@ PRIORITY_ORDER = {"critical": 1, "high": 2, "medium": 3, "low": 4}
 
 class Issue:
     def __init__(self, issue_id, title, priority, status="open"):
-        # تنظيف النصوص من المسافات والاحرف الكبيرة
         self.issue_id = str(issue_id).strip()
         self.title = str(title).strip()
         self.priority = str(priority).strip().lower()
@@ -21,7 +20,6 @@ class Issue:
 
 
 def validate_records(records):
-    # لو القائمة فاضية بنرجع فاضي مع رسالة
     if not records:
         return [], ["Empty list: no records found."]
 
@@ -38,7 +36,6 @@ def validate_records(records):
         priority = str(rec.get("priority", "")).strip().lower()
         status = str(rec.get("status", "open")).strip().lower()
 
-        # فحص البيانات خطوة خطوة
         if issue_id == "":
             errors.append("Row " + str(row_number) + ": Missing ID.")
             continue
@@ -73,7 +70,6 @@ def search_issues(issues, keyword):
 
     results = []
     for item in issues:
-        # ندور بالـ id أو بالعنوان
         if word in item.issue_id.lower() or word in item.title.lower():
             results.append(item)
     return results
@@ -141,3 +137,4 @@ if __name__ == "__main__":
     empty_valid, empty_errs = validate_records([])
     print("\n=== Empty List Test ===")
     print("Valid count:", len(empty_valid), "| Errors:", empty_errs)
+    
