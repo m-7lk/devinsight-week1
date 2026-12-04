@@ -118,3 +118,6 @@ if __name__ == "__main__":
     found = search_issues(valid, "login")
     ordered = sort_issues(valid, by="priority")
     print_output(summary, errs, found, ordered)
+    empty_valid, empty_errs = validate_records([])
+print("\n=== Empty List Test ===")
+print("Valid count:", len(empty_valid), "| Errors:", empty_errs)
