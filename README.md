@@ -1,16 +1,14 @@
-# DevInsight Week 1 — Issue-Processing Utility
+# DevInsight AI Lite
 
-A lightweight Python utility for validating, searching, sorting, and summarizing software issue records as part of the DevInsight AI Lite project.
+A simple Python issue-processing utility for validating, searching, sorting, and summarizing issue records.
 
-## Student & Submission Info
-- **Student Name:** Malak Ahmad Taleb Ahmad
-- **GitHub Username:** m-7lk
-- **Week 1 Repository Link:** https://github.com/m-7lk/devinsight-week1
+## Student Info
+- **Name:** Malak Ahmad Taleb Ahmad
+- **GitHub:** `m-7lk`
 
-## Setup & How to Run
-1. Make sure Python 3 is installed on your machine.
-2. Open a terminal in the project folder (`devinsight-week1`).
-3. Run the utility:
+## How to Run
+1. Open the project folder (`devinsight-week1`) in VS Code or terminal.
+2. Make sure Python 3 is installed.
+3. Run:
    ```bash
    python app.py
-   
